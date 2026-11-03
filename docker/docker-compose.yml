@@ -1,0 +1,18 @@
+version: '3.8'
+
+services:
+  postgresdb:
+    image: postgres:16-alpine
+    container_name: cmd_sociospro_postgres_dev
+    restart: always
+    environment:
+      POSTGRES_DB: sociospro_dev_db
+      POSTGRES_USER: sociospro_dev_user
+      POSTGRES_PASSWORD: sociospro_dev_password
+    ports:
+      - "5433:5432"
+    volumes:
+      - sociospro_dev_data:/var/lib/postgresql/data
+
+volumes:
+  sociospro_dev_data:

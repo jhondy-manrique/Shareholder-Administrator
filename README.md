@@ -1,93 +1,142 @@
-# junta-socios-cmd
+# Socios Pro API - Clínica Medical Duarte
 
+API RESTful corporativa desarrollada en **Java 21** y **Spring Boot 3.x** para el sistema **Socios Pro** de la **Clínica Medical Duarte (CMD)**. Este proyecto actúa como el backend oficial encargado de proveer servicios y datos al cliente Frontend de **Socios Pro**, integrando persistencia relacional, seguridad para API, migraciones controladas de base de datos y una arquitectura modularizada por funcionalidades (*features*).
 
+---
 
-## Getting started
+## 🛠️ Tecnologías Utilizadas
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+* **Lenguaje:** Java 21 (Toolchain configurado en Gradle)
+* **Framework Principal:** Spring Boot 3.x (`spring-boot-starter-web`, `spring-boot-starter-validation`)
+* **Seguridad:** Spring Security 6.x (Autenticación para API REST, RBAC y `BCryptPasswordEncoder`)
+* **Persistencia:** Spring Data JPA / Hibernate
+* **Base de Datos:** PostgreSQL 16 (Dockerizado para desarrollo local)
+* **Migraciones de BD:** Flyway
+* **Gestor de Dependencias:** Gradle (`socios-pro-api`)
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+---
 
-## Add your files
+## 🏗️ Arquitectura del Proyecto
 
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+El backend implementa una **Arquitectura en Tres Capas organizada por Features (Package by Feature)** bajo el paquete institucional `com.clinicamedicalduarte.sociospro`, aplicando estrictamente buenas prácticas de **POO** y principios **SOLID** (consulta [`AGENTS.md`](./AGENTS.md) para ver los lineamientos detallados de desarrollo).
 
+Cada módulo de negocio (*feature*) encapsula sus propias tres capas (`controller`, `service`, `repository` + `dto`/`entity`):
+
+```text
+src/main/java/com/clinicamedicalduarte/sociospro/
+├── SociosProApplication.java   # Clase principal de arranque
+├── auth/                       # Feature: Autenticación y Seguridad de la API
+│   ├── controller/             # Controladores de autenticación
+│   ├── service/                # Lógica de autenticación y CustomUserDetailsService
+│   ├── dto/                    # DTOs de petición y respuesta (Login, Tokens)
+│   └── config/                 # Configuración de Spring Security (SecurityConfig)
+├── users/                      # Feature: Gestión y Registro de Usuarios
+│   ├── controller/             # Controladores de usuarios y registro
+│   ├── service/                # Lógica de negocio y transacciones (UserService)
+│   ├── repository/             # Repositorios Spring Data JPA (UserRepository, RoleRepository)
+│   ├── dto/                    # DTOs de entrada/salida y validaciones (UserRegisterDTO)
+│   └── entity/                 # Entidades JPA (User, Role)
+└── shared/                     # Componentes transversales a toda la API
+    ├── controller/             # Controladores generales
+    ├── exceptions/             # Manejo global de errores (GlobalExceptionHandler)
+    └── config/                 # Configuraciones generales de la API
 ```
-cd existing_repo
-git remote add origin http://git.dumianmedical.net/medical_duarte/junta-socios-cmd.git
-git branch -M main
-git push -uf origin main
+
+---
+
+## 🔒 Características de Seguridad y Autenticación
+
+* **Desacoplamiento Cliente-Servidor:** Comunicación orientada a servicios para el cliente Frontend de **Socios Pro**.
+* **Cifrado de Contraseñas:** `BCryptPasswordEncoder` para almacenar hashes seguros en la base de datos.
+* **Control de Acceso Basado en Roles (RBAC):** Sistema de roles configurable (`USER`, `ADMIN`).
+* **Manejo Centralizado de Excepciones:** Gestión unificada de errores en el paquete `shared.exceptions`.
+
+---
+
+## 💾 Modelo de Datos y Migraciones (Flyway)
+
+Las migraciones de la base de datos se ejecutan automáticamente al iniciar la aplicación a través de Flyway (`classpath:db/migration`).
+
+El esquema inicial incluye:
+1. **users**: Almacena información de la cuenta, estado activo (`is_active`) y sellos de tiempo.
+2. **roles**: Contiene los roles del sistema.
+3. **user_roles**: Tabla intermedia (Relación Muchos a Muchos) con restricción `ON DELETE CASCADE`.
+
+---
+
+## 🚀 Configuración e Instalación (Entorno de Desarrollo)
+
+### 1. Requisitos Previos
+* **JDK 21** instalado (o permitir que Gradle descargue el toolchain configurado).
+* Instancia de **PostgreSQL** corriendo (localmente o mediante Docker).
+* **Gradle** instalado (o utilizar el wrapper `./gradlew`).
+
+### 2. Despliegue de la Base de Datos de Desarrollo con Docker (Recomendado)
+
+El proyecto incluye una configuración de Docker Compose (`docker/docker-compose.yml`) con PostgreSQL 16 sobre Alpine Linux identificada explícitamente para el entorno de desarrollo (`cmd_sociospro_postgres_dev`).
+
+Para levantar el contenedor de la base de datos desde la raíz del proyecto:
+
+```bash
+docker compose -f docker/docker-compose.yml up -d
 ```
 
-## Integrate with your tools
+Esto iniciará una instancia de PostgreSQL expuesta en el puerto local `5433` con la base de datos de desarrollo `sociospro_dev_db` lista para recibir conexiones de la API.
 
-- [ ] [Set up project integrations](http://git.dumianmedical.net/medical_duarte/junta-socios-cmd/-/settings/integrations)
+---
 
-## Collaborate with your team
+## 3. Configuración de Variables de Entorno (Desarrollo)
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+La API utiliza variables de entorno para gestionar las credenciales y la conexión a la base de datos. Para desarrollo local, puedes definirlas en tu IDE, en un archivo `.env` (ignorado en Git) o exportarlas en tu terminal.
 
-## Test and Deploy
+> ⚠️ **Importante:** Las credenciales de la base de datos (`JDBC_USER`, `JDBC_PASSWORD`, `JDBC_DRIVER`, `JDBC_URL`) **deben coincidir exactamente** con las configuradas en el archivo `docker/docker-compose.yml`.
 
-Use the built-in continuous integration in GitLab.
+### Variables del Sistema (Entorno Dev)
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+| Variable        | Descripción | Valor para Desarrollo Local (Docker)                     | Estado                                                                                             |
+|:----------------| :--- |:---------------------------------------------------------|:---------------------------------------------------------------------------------------------------|
+| `JDBC_URL`      | URL de conexión JDBC a PostgreSQL | `jdbc:postgresql://localhost:5433/sociospro_dev_db`      | **Entorno Dev** (Ajustar en QA/Producción según el servidor de BD)                                 |
+| `JDBC_DRIVER`   | Driver JDBC de PostgreSQL | `org.postgresql.Driver`                                  | **Fijo**                                                                                           |
+| `JDBC_USER`     | Usuario de la base de datos de prueba | `sociospro_dev_user`                                     | Exclusivo Desarrollo Local (Debe coincidir con Docker)                                             |
+| `JDBC_PASSWORD` | Contraseña de la base de datos de prueba | `sociospro_dev_password`                                 | Exclusivo Desarrollo Local (Debe coincidir con Docker)                                             |
 
-***
+### Ejemplo de configuración en IntelliJ IDEA
+1. Ve al menú superior: `Run` > `Edit Configurations...`
+2. Selecciona la configuración de `SociosProApplication`.
+3. En el campo **Environment variables**, agrega las variables con el formato:
+   `JDBC_URL=jdbc:postgresql://localhost:5433/sociospro_dev_db;JDBC_DRIVER=org.postgresql.Driver;JDBC_USER=sociospro_dev_user;JDBC_PASSWORD=sociospro_dev_password`
 
-# Editing this README
+---
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+## 4. Ejecución del Proyecto
 
-## Suggestions for a good README
+**Levantar la base de datos de desarrollo:**
+```bash
+docker compose -f docker/docker-compose.yml up -d
+```
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+**Iniciar la API REST:**
+- Desde el IDE (IntelliJ / Eclipse / VS Code): Ejecuta la clase principal `SociosProApplication`.
+- Desde la terminal:
+  ```bash
+  ./gradlew bootRun
+  ```
 
-## Name
-Choose a self-explaining name for your project.
+Una vez iniciada, la aplicación estará disponible en: `http://localhost:8080`
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+---
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+## 📝 Usuario Administrador de Prueba (Entorno de Desarrollo)
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+La migración inicial de Flyway (`V1__create_initial_schema.sql`) crea las tablas e inserta un usuario administrativo identificado para pruebas en desarrollo:
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+* **Username:** `admin_dev`
+* **Email:** `admin.dev@clinicamedicalduarte.com`
+* **Password:** `admin123`
+* **Roles:** `USER`, `ADMIN`
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+---
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+## 📄 Propiedad Institucional
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
-
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
-
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
-
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
-
-## License
-For open source projects, say how it is licensed.
-
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+Desarrollado para la **Clínica Medical Duarte (CMD)** - Proyecto **Socios Pro**.
