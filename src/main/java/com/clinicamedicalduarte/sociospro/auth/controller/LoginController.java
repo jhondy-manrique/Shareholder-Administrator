@@ -3,6 +3,8 @@ package com.clinicamedicalduarte.sociospro.auth.controller;
 import com.clinicamedicalduarte.sociospro.auth.dto.AuthResponseDTO;
 import com.clinicamedicalduarte.sociospro.auth.dto.LoginRequestDTO;
 import com.clinicamedicalduarte.sociospro.auth.service.JwtService;
+import com.clinicamedicalduarte.sociospro.users.entity.User;
+import com.clinicamedicalduarte.sociospro.users.repository.UserRepository;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -23,10 +25,13 @@ public class LoginController {
 
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
+    private final UserRepository userRepository;
 
-    public LoginController(AuthenticationManager authenticationManager, JwtService jwtService) {
+    public LoginController(AuthenticationManager authenticationManager, JwtService jwtService, UserRepository userRepository) {
         this.authenticationManager = authenticationManager;
         this.jwtService = jwtService;
+        this.userRepository = userRepository;
+        
     }
 
     @PostMapping("/login")
@@ -40,6 +45,9 @@ public class LoginController {
 
         String email = authentication.getName();
 
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
         List<String> roles = authentication.getAuthorities().stream()
                 .map(GrantedAuthority::getAuthority)
                 .toList();
@@ -47,6 +55,7 @@ public class LoginController {
         String jwt = jwtService.getJwt(email,roles);
 
         AuthResponseDTO response = new AuthResponseDTO(
+                user.getUsername(),
                 authentication.getName(),
                 roles,
                 "Authentication successful",
