@@ -13,24 +13,18 @@ import java.util.List;
 
 @Service
 public class JwtService {
-    private final SecretKey secretKey;
-    private final Long jwtExpiration;
-
-    public JwtService() {
-        this.secretKey = getSigningKey();
-        this.jwtExpiration = 86400000L;
-    }
+    private final SecretKey secretKey = getSigningKey();
 
     public String getJwt(String username, List<String> roles){
-        
-        String jwt = Jwts.builder()
+
+        long jwtExpiration = 86400000L;
+        return Jwts.builder()
                 .subject(username)
                 .claim("roles", roles)
                 .issuedAt(new Date())
-                .expiration(new Date(System.currentTimeMillis() + this.jwtExpiration))
+                .expiration(new Date(System.currentTimeMillis() + jwtExpiration))
                 .signWith(this.secretKey)
                 .compact();
-        return jwt;
     }
 
     private SecretKey getSigningKey() {

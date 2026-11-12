@@ -1,8 +1,9 @@
 package com.clinicamedicalduarte.sociospro.users.controller;
 
-import com.clinicamedicalduarte.sociospro.users.dto.UserRegisterDTO;
+import com.clinicamedicalduarte.sociospro.users.record.UserRegisterDTO;
 import com.clinicamedicalduarte.sociospro.users.service.UserService;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -14,13 +15,10 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/v1/users")
+@RequiredArgsConstructor
 public class RegisterController {
 
     private final UserService userService;
-
-    public RegisterController(UserService userService) {
-        this.userService = userService;
-    }
 
     @PostMapping("/register")
     public ResponseEntity<Map<String, String>> registerNewUser(@Valid @RequestBody UserRegisterDTO dto) {

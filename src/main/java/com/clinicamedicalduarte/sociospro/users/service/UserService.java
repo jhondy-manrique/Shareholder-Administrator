@@ -1,42 +1,38 @@
 package com.clinicamedicalduarte.sociospro.users.service;
 
-import com.clinicamedicalduarte.sociospro.users.dto.UserRegisterDTO;
+import com.clinicamedicalduarte.sociospro.users.record.UserRegisterDTO;
 import com.clinicamedicalduarte.sociospro.users.repository.RoleRepository;
 import com.clinicamedicalduarte.sociospro.users.repository.UserRepository;
 import com.clinicamedicalduarte.sociospro.users.entity.User;
+import lombok.AllArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
+@AllArgsConstructor
 public class UserService {
 
     private final UserRepository userRepository;
     private final RoleRepository roleRepository;
     private final PasswordEncoder passwordEncoder;
 
-    public UserService(UserRepository userRepository, RoleRepository roleRepository, PasswordEncoder passwordEncoder) {
-        this.userRepository = userRepository;
-        this.roleRepository = roleRepository;
-        this.passwordEncoder = passwordEncoder;
-    }
-
     @Transactional
     public void registerUser(UserRegisterDTO dto) {
         if (!dto.isPasswordMatching()) {
             throw new IllegalArgumentException("Passwords do not match.");
         }
-        if (userRepository.existsByUsername(dto.getUsername())) {
+        if (userRepository.existsByUsername(dto.username())) {
             throw new IllegalArgumentException("This username already exists.");
         }
-        if (userRepository.existsByEmail(dto.getEmail())) {
+        if (userRepository.existsByEmail(dto.email())) {
             throw new IllegalArgumentException("This email already exists.");
         }
 
         User user = new User();
-        user.setUsername(dto.getUsername());
-        user.setEmail(dto.getEmail());
-        user.setPassword(passwordEncoder.encode(dto.getPassword()));
+        user.setUsername(dto.username());
+        user.setEmail(dto.email());
+        user.setPassword(passwordEncoder.encode(dto.password()));
         roleRepository.findByName("USER").ifPresent(role -> user.getRoles().add(role));
         userRepository.save(user);
     }

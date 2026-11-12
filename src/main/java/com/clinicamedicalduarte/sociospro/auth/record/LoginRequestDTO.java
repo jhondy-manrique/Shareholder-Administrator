@@ -1,4 +1,4 @@
-package com.clinicamedicalduarte.sociospro.auth.dto;
+package com.clinicamedicalduarte.sociospro.auth.record;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
