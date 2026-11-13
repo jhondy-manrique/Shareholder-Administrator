@@ -45,7 +45,7 @@ public class UserService {
             savedUser.getUsername(),
             savedUser.getEmail(),
                 roles,
-                "se ha registrado con exito al usuario: " + savedUser.getUsername()
+                "User registered successfully: " + savedUser.getUsername()
 
         );
 
