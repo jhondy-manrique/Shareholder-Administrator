@@ -1,5 +1,6 @@
 package com.clinicamedicalduarte.sociospro.users.service;
 
+import com.clinicamedicalduarte.sociospro.shared.exceptions.ResourceDuplicatedException;
 import com.clinicamedicalduarte.sociospro.users.entity.Role;
 import com.clinicamedicalduarte.sociospro.users.record.UserRegisterDTO;
 import com.clinicamedicalduarte.sociospro.users.record.UserRegisterResponseDTO;
@@ -27,10 +28,10 @@ public class UserService {
             throw new IllegalArgumentException("Passwords do not match.");
         }
         if (userRepository.existsByUsername(dto.username())) {
-            throw new IllegalArgumentException("This username already exists.");
+            throw new ResourceDuplicatedException("This username already exists.");
         }
         if (userRepository.existsByEmail(dto.email())) {
-            throw new IllegalArgumentException("This email already exists.");
+            throw new ResourceDuplicatedException("This email already exists.");
         }
 
         User user = new User();
