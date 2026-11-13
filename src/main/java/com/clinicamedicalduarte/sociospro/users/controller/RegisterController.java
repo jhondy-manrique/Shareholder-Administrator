@@ -1,6 +1,7 @@
 package com.clinicamedicalduarte.sociospro.users.controller;
 
 import com.clinicamedicalduarte.sociospro.users.record.UserRegisterDTO;
+import com.clinicamedicalduarte.sociospro.users.record.UserRegisterResponseDTO;
 import com.clinicamedicalduarte.sociospro.users.service.UserService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -21,14 +22,11 @@ public class RegisterController {
     private final UserService userService;
 
     @PostMapping("/register")
-    public ResponseEntity<Map<String, String>> registerNewUser(@Valid @RequestBody UserRegisterDTO dto) {
-        userService.registerUser(dto);
+    public ResponseEntity<UserRegisterResponseDTO> registerNewUser(@Valid @RequestBody UserRegisterDTO dto) {
+        UserRegisterResponseDTO userRegisterResponseDTO =  userService.registerUser(dto);
 
         return ResponseEntity
                 .status(HttpStatus.CREATED)
-                .body(Map.of(
-                        "username", dto.getUsername(),
-                        "message", "Your registration was successful, " + dto.getUsername()
-                ));
+                .body(userRegisterResponseDTO);
     }
 }

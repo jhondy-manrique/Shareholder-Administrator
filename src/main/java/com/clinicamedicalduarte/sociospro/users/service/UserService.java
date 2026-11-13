@@ -1,6 +1,8 @@
 package com.clinicamedicalduarte.sociospro.users.service;
 
+import com.clinicamedicalduarte.sociospro.users.entity.Role;
 import com.clinicamedicalduarte.sociospro.users.record.UserRegisterDTO;
+import com.clinicamedicalduarte.sociospro.users.record.UserRegisterResponseDTO;
 import com.clinicamedicalduarte.sociospro.users.repository.RoleRepository;
 import com.clinicamedicalduarte.sociospro.users.repository.UserRepository;
 import com.clinicamedicalduarte.sociospro.users.entity.User;
@@ -8,6 +10,8 @@ import lombok.AllArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
 
 @Service
 @AllArgsConstructor
@@ -18,7 +22,7 @@ public class UserService {
     private final PasswordEncoder passwordEncoder;
 
     @Transactional
-    public void registerUser(UserRegisterDTO dto) {
+    public UserRegisterResponseDTO registerUser(UserRegisterDTO dto) {
         if (!dto.isPasswordMatching()) {
             throw new IllegalArgumentException("Passwords do not match.");
         }
@@ -34,7 +38,17 @@ public class UserService {
         user.setEmail(dto.email());
         user.setPassword(passwordEncoder.encode(dto.password()));
         roleRepository.findByName("USER").ifPresent(role -> user.getRoles().add(role));
-        userRepository.save(user);
+        User savedUser = userRepository.save(user);
+        List<String> roles = savedUser.getRoles().stream().map(Role::getName).toList();
+        return new UserRegisterResponseDTO(
+            savedUser.getId(),
+            savedUser.getUsername(),
+            savedUser.getEmail(),
+                roles,
+                "se ha registrado con exito al usuario: " + savedUser.getUsername()
+
+        );
+
     }
 
     @Transactional(readOnly = true)
