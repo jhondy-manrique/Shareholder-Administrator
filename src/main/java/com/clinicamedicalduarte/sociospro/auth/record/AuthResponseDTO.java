@@ -1,4 +1,4 @@
-package com.clinicamedicalduarte.sociospro.auth.dto;
+package com.clinicamedicalduarte.sociospro.auth.record;
 
 import java.util.List;
 

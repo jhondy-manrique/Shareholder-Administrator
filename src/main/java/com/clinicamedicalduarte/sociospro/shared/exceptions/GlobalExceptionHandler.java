@@ -52,8 +52,18 @@ public class GlobalExceptionHandler {
         );
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);
     }
+    //4. error de recursos duplicados --> 409 Conflict
+    @ExceptionHandler(ResourceDuplicatedException.class)
+    public ResponseEntity<ApiErrorDTO> handleResourceDuplicatedException (Exception ex){
+        ApiErrorDTO response = new ApiErrorDTO(
+                HttpStatus.CONFLICT.value(),
+                "Conflict",
+                ex.getMessage());
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
+    }
 
-    // 4. Cualquier otro error no controlado (Catch-all) -> 500 Internal Server Error
+
+    // 5. Cualquier otro error no controlado (Catch-all) -> 500 Internal Server Error
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiErrorDTO> handleGlobalException(Exception ex) {
         ApiErrorDTO response = new ApiErrorDTO(
