@@ -1,8 +1,10 @@
 package com.clinicamedicalduarte.sociospro.auth.config;
 
+import com.clinicamedicalduarte.sociospro.auth.service.CookieService;
 import com.clinicamedicalduarte.sociospro.auth.service.JwtService;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
+import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
@@ -26,12 +28,21 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                                     HttpServletResponse response,
                                     FilterChain filterChain) throws ServletException, IOException {
 
-        String authHeader = request.getHeader("Authorization");
-        if (authHeader == null || !authHeader.startsWith("Bearer ")){
-            filterChain.doFilter(request,response);
+        String jwt = null;
+
+        if (request.getCookies()!=null){
+            for (Cookie cookie: request.getCookies()){
+                if (cookie.getName().equals(CookieService.ACCESS_TOKEN_COOKIE)){
+                    jwt = cookie.getValue();
+                    break;
+                }
+            }
+        }
+
+        if (jwt == null){
+            filterChain.doFilter(request, response);
             return;
         }
-        String jwt = authHeader.substring(7);
 
         String username = jwtService.getUsername(jwt);
 

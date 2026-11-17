@@ -2,11 +2,14 @@ package com.clinicamedicalduarte.sociospro.auth.controller;
 
 import com.clinicamedicalduarte.sociospro.auth.record.AuthResponseDTO;
 import com.clinicamedicalduarte.sociospro.auth.record.LoginRequestDTO;
+import com.clinicamedicalduarte.sociospro.auth.service.CookieService;
 import com.clinicamedicalduarte.sociospro.auth.service.JwtService;
 import com.clinicamedicalduarte.sociospro.users.entity.User;
 import com.clinicamedicalduarte.sociospro.users.repository.UserRepository;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -27,6 +30,7 @@ public class LoginController {
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
     private final UserRepository userRepository;
+    private final CookieService cookieService;
 
     @PostMapping("/login")
     public ResponseEntity<AuthResponseDTO> login(@Valid @RequestBody LoginRequestDTO loginRequest) {
@@ -48,14 +52,16 @@ public class LoginController {
 
         String jwt = jwtService.getJwt(email,roles);
 
+        ResponseCookie responseCookie = cookieService.createAccessTokenCookie(jwt);
+
         AuthResponseDTO response = new AuthResponseDTO(
                 user.getUsername(),
                 authentication.getName(),
                 roles,
-                "Authentication successful",
-                jwt
+                "Authentication successful"
         );
 
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok().header(HttpHeaders.SET_COOKIE, responseCookie.toString())
+                .body(response);
     }
 }
