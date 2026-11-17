@@ -9,7 +9,9 @@ public record LoginRequestDTO(
         String email,
 
         @NotBlank(message = "password could not be empty")
-        String password
+        String password,
+
+        boolean rememberMe
 ) {
 }
 

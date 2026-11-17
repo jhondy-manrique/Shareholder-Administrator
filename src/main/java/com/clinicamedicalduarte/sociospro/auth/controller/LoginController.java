@@ -52,7 +52,8 @@ public class LoginController {
 
         String jwt = jwtService.getJwt(email,roles);
 
-        ResponseCookie responseCookie = cookieService.createAccessTokenCookie(jwt);
+        ResponseCookie responseCookie = cookieService.createAccessTokenCookie(jwt, loginRequest.rememberMe());
+
 
         AuthResponseDTO response = new AuthResponseDTO(
                 user.getUsername(),
