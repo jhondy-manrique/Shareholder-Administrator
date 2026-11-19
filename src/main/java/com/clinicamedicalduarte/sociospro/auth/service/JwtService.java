@@ -17,7 +17,7 @@ public class JwtService {
 
     public String getJwt(String username, List<String> roles){
 
-        long jwtExpiration = 86400000L;
+        long jwtExpiration = 10 * 60 * 1000L; // 10 minutos;
         return Jwts.builder()
                 .subject(username)
                 .claim("roles", roles)
