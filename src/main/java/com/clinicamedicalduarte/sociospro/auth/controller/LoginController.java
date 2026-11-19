@@ -15,10 +15,7 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -52,8 +49,8 @@ public class LoginController {
 
         String jwt = jwtService.getJwt(email,roles);
 
-        ResponseCookie responseCookie = cookieService.createAccessTokenCookie(jwt, loginRequest.rememberMe());
-
+        ResponseCookie accessTokenCookie = cookieService.createAccessTokenCookie(jwt);
+        ResponseCookie refreshTokenCookie = cookieService.createRefreshTokenCookie(user, loginRequest.rememberMe());
 
         AuthResponseDTO response = new AuthResponseDTO(
                 user.getUsername(),
@@ -62,7 +59,24 @@ public class LoginController {
                 "Authentication successful"
         );
 
-        return ResponseEntity.ok().header(HttpHeaders.SET_COOKIE, responseCookie.toString())
+        return ResponseEntity.ok()
+                .header(HttpHeaders.SET_COOKIE, accessTokenCookie.toString())
+                .header(HttpHeaders.SET_COOKIE, refreshTokenCookie.toString())
                 .body(response);
+    }
+
+    @PostMapping("/logout")
+    public ResponseEntity<Void> logout(
+            @CookieValue(name = CookieService.REFRESH_TOKEN_COOKIE, required = false) String refreshToken
+    ) {
+
+
+        ResponseCookie cleanAccess = cookieService.cleanAccessTokenCookie();
+        ResponseCookie cleanRefresh = cookieService.cleanRefreshTokenCookie();
+
+        return ResponseEntity.ok()
+                .header(HttpHeaders.SET_COOKIE, cleanAccess.toString())
+                .header(HttpHeaders.SET_COOKIE, cleanRefresh.toString())
+                .build();
     }
 }

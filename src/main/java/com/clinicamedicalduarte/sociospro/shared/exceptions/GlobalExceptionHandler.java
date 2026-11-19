@@ -73,4 +73,26 @@ public class GlobalExceptionHandler {
         );
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
     }
+
+    // 6. error de token no encontrado ---> 401 UNAUTHORIZED
+    @ExceptionHandler(TokenNotFoundException.class)
+    public ResponseEntity<ApiErrorDTO> tokenNotFoundException(Exception ex) {
+        ApiErrorDTO response = new ApiErrorDTO(
+                HttpStatus.UNAUTHORIZED.value(),
+                "401 Token Not Found",
+                ex.getMessage()
+        );
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);
+    }
+
+    // 7. error de token revocado ---> 401 UNAUTHORIZED
+    @ExceptionHandler(RevokedTokenException.class)
+    public ResponseEntity<ApiErrorDTO> revokedTokenException(Exception ex) {
+        ApiErrorDTO response = new ApiErrorDTO(
+                HttpStatus.UNAUTHORIZED.value(),
+                "401 Token Revoked",
+                ex.getMessage()
+        );
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);
+    }
 }
