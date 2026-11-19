@@ -1,9 +1,13 @@
 package com.clinicamedicalduarte.sociospro.auth.controller;
 
+import com.clinicamedicalduarte.sociospro.auth.entity.RefreshToken;
 import com.clinicamedicalduarte.sociospro.auth.record.AuthResponseDTO;
 import com.clinicamedicalduarte.sociospro.auth.record.LoginRequestDTO;
 import com.clinicamedicalduarte.sociospro.auth.service.CookieService;
 import com.clinicamedicalduarte.sociospro.auth.service.JwtService;
+import com.clinicamedicalduarte.sociospro.auth.service.RefreshTokenService;
+import com.clinicamedicalduarte.sociospro.shared.exceptions.TokenNotFoundException;
+import com.clinicamedicalduarte.sociospro.users.entity.Role;
 import com.clinicamedicalduarte.sociospro.users.entity.User;
 import com.clinicamedicalduarte.sociospro.users.repository.UserRepository;
 import jakarta.validation.Valid;
@@ -22,12 +26,13 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/v1/auth")
 @RequiredArgsConstructor
-public class LoginController {
+public class AuthController {
 
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
     private final UserRepository userRepository;
     private final CookieService cookieService;
+    private final RefreshTokenService refreshTokenService;
 
     @PostMapping("/login")
     public ResponseEntity<AuthResponseDTO> login(@Valid @RequestBody LoginRequestDTO loginRequest) {
@@ -69,6 +74,9 @@ public class LoginController {
     public ResponseEntity<Void> logout(
             @CookieValue(name = CookieService.REFRESH_TOKEN_COOKIE, required = false) String refreshToken
     ) {
+        if (refreshToken != null) {
+            refreshTokenService.revokeToken(refreshToken);
+        }
 
 
         ResponseCookie cleanAccess = cookieService.cleanAccessTokenCookie();
@@ -78,5 +86,27 @@ public class LoginController {
                 .header(HttpHeaders.SET_COOKIE, cleanAccess.toString())
                 .header(HttpHeaders.SET_COOKIE, cleanRefresh.toString())
                 .build();
+    }
+
+    @PostMapping("/refresh")
+    public ResponseEntity<AuthResponseDTO> refreshAccessToken(
+            @CookieValue(name = CookieService.REFRESH_TOKEN_COOKIE) String refreshToken
+    ){
+        RefreshToken token = refreshTokenService.verifyExpiration(refreshToken);
+        User user = token.getUser();
+
+        List<String> roles = user.getRoles().stream().map(Role::getName).toList();
+        String jwt = jwtService.getJwt(user.getEmail(), roles);
+
+        ResponseCookie accessTokenCookie = cookieService.createAccessTokenCookie(jwt);
+
+        AuthResponseDTO authResponseDTO = new AuthResponseDTO(
+                user.getUsername(),
+                user.getEmail(),
+                roles,
+                "Token refreshed successfully");
+
+        return ResponseEntity.status(200)
+                .header(HttpHeaders.SET_COOKIE,accessTokenCookie.toString()).body(authResponseDTO);
     }
 }

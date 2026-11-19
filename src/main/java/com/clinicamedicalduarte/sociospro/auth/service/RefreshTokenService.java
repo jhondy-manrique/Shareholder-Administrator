@@ -38,8 +38,6 @@ public class RefreshTokenService {
         }
 
         if (token.getExpiryDate().isBefore(Instant.now())){
-            token.setRevoked(true);
-            refreshTokenRepository.save(token);
             throw new RevokedTokenException("function: verifyExpiration --> This token has been revoked");
         }
 

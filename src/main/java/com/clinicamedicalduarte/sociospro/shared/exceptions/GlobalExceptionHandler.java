@@ -5,6 +5,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingRequestCookieException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
@@ -92,6 +93,16 @@ public class GlobalExceptionHandler {
                 HttpStatus.UNAUTHORIZED.value(),
                 "401 Token Revoked",
                 ex.getMessage()
+        );
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);
+    }
+
+    @ExceptionHandler(MissingRequestCookieException.class)
+    public ResponseEntity<ApiErrorDTO> handleMissingCookieException(MissingRequestCookieException ex) {
+        ApiErrorDTO response = new ApiErrorDTO(
+                HttpStatus.UNAUTHORIZED.value(),
+                "Unauthorized",
+                "Required cookie is missing: " + ex.getCookieName()
         );
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);
     }
