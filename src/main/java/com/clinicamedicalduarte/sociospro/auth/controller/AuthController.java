@@ -95,7 +95,9 @@ public class AuthController {
         RefreshToken token = refreshTokenService.verifyExpiration(refreshToken);
         User user = token.getUser();
 
-        List<String> roles = user.getRoles().stream().map(Role::getName).toList();
+        List<String> roles = user.getRoles().stream()
+                .map(role -> "ROLE_" + role.getName())
+                .toList();
         String jwt = jwtService.getJwt(user.getEmail(), roles);
 
         ResponseCookie accessTokenCookie = cookieService.createAccessTokenCookie(jwt);
