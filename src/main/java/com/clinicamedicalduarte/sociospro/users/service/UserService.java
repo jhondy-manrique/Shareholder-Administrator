@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Locale;
 
 @Service
 @AllArgsConstructor
@@ -27,19 +28,22 @@ public class UserService {
 
     @Transactional
     public UserRegisterResponseDTO registerUser(UserRegisterDTO dto) {
+        String normalizedEmail = dto.email().trim().toLowerCase();
+        String normalizedUsername = dto.username().trim();
+
         if (!dto.isPasswordMatching()) {
             throw new IllegalArgumentException("Passwords do not match.");
         }
-        if (userRepository.existsByUsername(dto.username())) {
+        if (userRepository.existsByUsernameIgnoreCase(normalizedUsername)) {
             throw new ResourceDuplicatedException("This username already exists.");
         }
-        if (userRepository.existsByEmail(dto.email())) {
+        if (userRepository.existsByEmail(normalizedEmail)) {
             throw new ResourceDuplicatedException("This email already exists.");
         }
 
         User user = new User();
-        user.setUsername(dto.username());
-        user.setEmail(dto.email());
+        user.setUsername(normalizedUsername);
+        user.setEmail(normalizedEmail);
         user.setPassword(passwordEncoder.encode(dto.password()));
         roleRepository.findByName("USER").ifPresent(role -> user.getRoles().add(role));
         User savedUser = userRepository.save(user);

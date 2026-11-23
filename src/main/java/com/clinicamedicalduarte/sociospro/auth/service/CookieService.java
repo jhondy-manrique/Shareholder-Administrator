@@ -1,5 +1,6 @@
 package com.clinicamedicalduarte.sociospro.auth.service;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseCookie;
 import org.springframework.stereotype.Service;
 
@@ -8,7 +9,6 @@ import java.time.Instant;
 @Service
 public class CookieService {
 
-    public final RefreshTokenService refreshTokenService;
 
     public static final String REFRESH_TOKEN_COOKIE = "refresh_token";
 
@@ -18,10 +18,11 @@ public class CookieService {
     // 7 días (7 días * 24 horas * 60 min * 60 seg)
     private static final Long REFRESH_TOKEN_EXPIRATION = 7 * 24 * 60 * 60L; // 604800L
 
-    public CookieService(RefreshTokenService refreshTokenService) {
-        this.refreshTokenService = refreshTokenService;
-    }
+    private final boolean cookieSecure;
 
+    public CookieService(@Value("${cookie.secure:false}") boolean cookieSecure) {
+        this.cookieSecure = cookieSecure;
+    }
 
     public ResponseCookie createAccessTokenCookie(String jwt){
         return buildCookie(ACCESS_TOKEN_COOKIE, jwt, ACCESS_TOKEN_EXPIRATION);
@@ -46,7 +47,7 @@ public class CookieService {
 
         var responseCookie = ResponseCookie.from(cookieName, cookieValue)
                 .httpOnly(true)
-                .secure(false)
+                .secure(cookieSecure)
                 .path("/")
                 .sameSite("Lax");
 
