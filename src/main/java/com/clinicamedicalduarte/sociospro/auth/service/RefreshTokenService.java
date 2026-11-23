@@ -6,6 +6,7 @@ import com.clinicamedicalduarte.sociospro.shared.exceptions.RevokedTokenExceptio
 import com.clinicamedicalduarte.sociospro.shared.exceptions.TokenNotFoundException;
 import com.clinicamedicalduarte.sociospro.users.entity.User;
 import lombok.AllArgsConstructor;
+import org.springframework.security.authentication.DisabledException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -31,14 +32,18 @@ public class RefreshTokenService {
     @Transactional(readOnly = true)
     public RefreshToken verifyExpiration(String refreshToken){
         RefreshToken token = refreshTokenRepository.findByToken(refreshToken)
-                .orElseThrow(() -> new TokenNotFoundException("function: verifyExpiration --> Token not found"));
+                .orElseThrow(() -> new TokenNotFoundException("Token not found"));
 
         if (token.isRevoked()){
-            throw new RevokedTokenException("function: verifyExpiration --> This token has been revoked");
+            throw new RevokedTokenException("This token has been revoked");
         }
 
         if (token.getExpiryDate().isBefore(Instant.now())){
-            throw new RevokedTokenException("function: verifyExpiration --> This token has been revoked");
+            throw new RevokedTokenException("This token has expired");
+        }
+
+        if (!token.getUser().isEnabled()){
+            throw new DisabledException("This account has been disabled, contact with your administrator");
         }
 
         return token;
@@ -47,7 +52,7 @@ public class RefreshTokenService {
     @Transactional
     public void revokeToken(String refreshToken){
         RefreshToken token = refreshTokenRepository.findByToken(refreshToken)
-                .orElseThrow(() -> new TokenNotFoundException("token not found"));
+                .orElseThrow(() -> new TokenNotFoundException("Token not found"));
 
         token.setRevoked(true);
         refreshTokenRepository.save(token);

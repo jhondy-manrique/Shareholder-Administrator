@@ -4,6 +4,7 @@ package com.clinicamedicalduarte.sociospro.auth.service;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import javax.crypto.SecretKey;
@@ -13,7 +14,11 @@ import java.util.List;
 
 @Service
 public class JwtService {
-    private final SecretKey secretKey = getSigningKey();
+    private final SecretKey secretKey;
+
+    public JwtService(@Value("${secret.jwt}") String jwtSecretKey){
+        this.secretKey = getSigningKey(jwtSecretKey);
+    }
 
     public String getJwt(String username, List<String> roles){
 
@@ -27,8 +32,8 @@ public class JwtService {
                 .compact();
     }
 
-    private SecretKey getSigningKey() {
-        byte[] keyBytes = "claveSuperSecretaDeLaClinicaMedicalDuarteNovienmbre2026@".getBytes(StandardCharsets.UTF_8);
+    private SecretKey getSigningKey(String jwtSecretKey) {
+        byte[] keyBytes = jwtSecretKey.getBytes(StandardCharsets.UTF_8);
         return Keys.hmacShaKeyFor(keyBytes);
     }
 

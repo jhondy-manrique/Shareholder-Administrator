@@ -2,6 +2,7 @@ package com.clinicamedicalduarte.sociospro.auth.config;
 
 import com.clinicamedicalduarte.sociospro.auth.service.CookieService;
 import com.clinicamedicalduarte.sociospro.auth.service.JwtService;
+import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.Cookie;
@@ -44,17 +45,21 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             return;
         }
 
-        String username = jwtService.getUsername(jwt);
+        try {
+            String username = jwtService.getUsername(jwt);
+            List<String> roles = jwtService.getAuthorities(jwt);
 
-        List<String> roles = jwtService.getAuthorities(jwt);
+            List<SimpleGrantedAuthority> authorities = roles.stream()
+                    .map(SimpleGrantedAuthority::new)
+                    .toList();
 
-        List<SimpleGrantedAuthority> authorities = roles.stream()
-                .map(SimpleGrantedAuthority::new)
-                .toList();
+            var authToken = new UsernamePasswordAuthenticationToken(username, null ,authorities);
 
-        var authToken = new UsernamePasswordAuthenticationToken(username, null ,authorities);
-
-        SecurityContextHolder.getContext().setAuthentication(authToken);
-        filterChain.doFilter(request,response);
+            SecurityContextHolder.getContext().setAuthentication(authToken);
+        } catch (JwtException | IllegalArgumentException  e) {
+            SecurityContextHolder.clearContext();
+        }finally {
+            filterChain.doFilter(request, response);
+        }
     }
 }

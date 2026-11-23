@@ -1,7 +1,5 @@
 package com.clinicamedicalduarte.sociospro.auth.service;
 
-import com.clinicamedicalduarte.sociospro.auth.entity.RefreshToken;
-import com.clinicamedicalduarte.sociospro.users.entity.User;
 import org.springframework.http.ResponseCookie;
 import org.springframework.stereotype.Service;
 
@@ -29,10 +27,10 @@ public class CookieService {
         return buildCookie(ACCESS_TOKEN_COOKIE, jwt, ACCESS_TOKEN_EXPIRATION);
     }
 
-    public ResponseCookie createRefreshTokenCookie(User user, boolean rememberMe){
-        RefreshToken refreshToken = refreshTokenService.createRefreshToken(user, rememberMe);
+    public ResponseCookie createRefreshTokenCookie(String refreshToken, boolean rememberMe){
+        
         Long maxAge = rememberMe ? REFRESH_TOKEN_EXPIRATION: null;
-        return buildCookie(REFRESH_TOKEN_COOKIE,refreshToken.getToken(), maxAge);
+        return buildCookie(REFRESH_TOKEN_COOKIE,refreshToken, maxAge);
     }
 
 

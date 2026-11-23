@@ -3,6 +3,7 @@ package com.clinicamedicalduarte.sociospro.shared.exceptions;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authentication.DisabledException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingRequestCookieException;
@@ -105,5 +106,16 @@ public class GlobalExceptionHandler {
                 "Required cookie is missing: " + ex.getCookieName()
         );
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);
+    }
+
+    // 8. Cuenta deshabilitada -> 403 Forbidden
+    @ExceptionHandler(DisabledException.class)
+    public ResponseEntity<ApiErrorDTO> handleDisabledException(DisabledException ex) {
+        ApiErrorDTO response = new ApiErrorDTO(
+                HttpStatus.FORBIDDEN.value(),
+                "Forbidden",
+                ex.getMessage()
+        );
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(response);
     }
 }
