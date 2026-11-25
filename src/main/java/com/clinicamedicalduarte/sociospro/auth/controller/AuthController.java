@@ -7,6 +7,7 @@ import com.clinicamedicalduarte.sociospro.auth.record.RefreshAccessTokenResponse
 import com.clinicamedicalduarte.sociospro.auth.service.AuthService;
 import com.clinicamedicalduarte.sociospro.auth.service.CookieService;
 import com.clinicamedicalduarte.sociospro.auth.service.RefreshTokenService;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
@@ -15,6 +16,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+
+import static com.clinicamedicalduarte.sociospro.shared.utils.HttpUtils.extractClientIp;
 
 @RestController
 @RequestMapping("/api/v1/auth")
@@ -26,9 +29,11 @@ public class AuthController {
     private final AuthService authService;
 
     @PostMapping("/login")
-    public ResponseEntity<AuthResponseDTO> login(@Valid @RequestBody LoginRequestDTO loginRequest) {
+    public ResponseEntity<AuthResponseDTO> login(@Valid @RequestBody LoginRequestDTO loginRequest,HttpServletRequest request) {
 
-        LoginResponseDTO loginResponseDTO = authService.authenticateUser(loginRequest);
+        String clientIp = extractClientIp(request);
+
+        LoginResponseDTO loginResponseDTO = authService.authenticateUser(loginRequest, clientIp);
 
         ResponseCookie accessTokenCookie = cookieService.createAccessTokenCookie(loginResponseDTO.accessToken());
         ResponseCookie refreshTokenCookie = cookieService.createRefreshTokenCookie(loginResponseDTO.refreshToken(), loginRequest.rememberMe());

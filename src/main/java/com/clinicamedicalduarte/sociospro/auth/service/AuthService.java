@@ -5,10 +5,12 @@ import com.clinicamedicalduarte.sociospro.auth.record.AuthResponseDTO;
 import com.clinicamedicalduarte.sociospro.auth.record.LoginRequestDTO;
 import com.clinicamedicalduarte.sociospro.auth.record.LoginResponseDTO;
 import com.clinicamedicalduarte.sociospro.auth.record.RefreshAccessTokenResponseDTO;
+import com.clinicamedicalduarte.sociospro.shared.exceptions.TooManyAttemptsException;
 import com.clinicamedicalduarte.sociospro.users.entity.User;
 import com.clinicamedicalduarte.sociospro.users.repository.UserRepository;
 import lombok.AllArgsConstructor;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
@@ -23,36 +25,47 @@ public class AuthService {
     private final UserRepository userRepository;
     private final JwtService jwtService;
     private final RefreshTokenService refreshTokenService;
+    private final LoginRateLimitService rateLimitService;
 
+    public LoginResponseDTO authenticateUser(LoginRequestDTO loginRequest, String clientIp){
 
-    public LoginResponseDTO authenticateUser(LoginRequestDTO loginRequest){
+        if (rateLimitService.isUserBlocked(clientIp , loginRequest.email()) ){
+            throw new TooManyAttemptsException("Too many login attempts, retry in 15 minutes");
+        }
 
-        Authentication authentication = authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(
-                        loginRequest.email(),
-                        loginRequest.password()
-                )
-        );
+        try {
+            Authentication authentication = authenticationManager.authenticate(
+                    new UsernamePasswordAuthenticationToken(
+                            loginRequest.email(),
+                            loginRequest.password()
+                    )
+            );
 
-        String email = authentication.getName();
+            String email = authentication.getName();
 
-        User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("User not found"));
+            User user = userRepository.findByEmail(email)
+                    .orElseThrow(() -> new RuntimeException("User not found"));
 
-        List<String> roles = authentication.getAuthorities().stream()
-                .map(GrantedAuthority::getAuthority)
-                .toList();
+            List<String> roles = authentication.getAuthorities().stream()
+                    .map(GrantedAuthority::getAuthority)
+                    .toList();
 
-        AuthResponseDTO authResponseDTO = new AuthResponseDTO(
-                user.getUsername(),
-                authentication.getName(),
-                roles,
-                "Authentication successful"
-        );
+            AuthResponseDTO authResponseDTO = new AuthResponseDTO(
+                    user.getUsername(),
+                    authentication.getName(),
+                    roles,
+                    "Authentication successful"
+            );
 
-        String accessToken = jwtService.getJwt(email,roles);
-        String refreshToken = refreshTokenService.createRefreshToken(user, loginRequest.rememberMe()).getToken();
-        return new LoginResponseDTO(authResponseDTO,accessToken,refreshToken);
+            String accessToken = jwtService.getJwt(email,roles);
+            String refreshToken = refreshTokenService.createRefreshToken(user, loginRequest.rememberMe()).getToken();
+            rateLimitService.resetUserAttempts(clientIp, loginRequest.email());
+            return new LoginResponseDTO(authResponseDTO,accessToken,refreshToken);
+
+        } catch (BadCredentialsException ex) {
+        rateLimitService.recordUserFailure(clientIp, loginRequest.email());
+        throw ex;
+        }
     }
 
     public RefreshAccessTokenResponseDTO refreshAccessToken(String refreshToken){

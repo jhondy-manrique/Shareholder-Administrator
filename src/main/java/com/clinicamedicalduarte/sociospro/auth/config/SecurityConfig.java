@@ -1,5 +1,6 @@
 package com.clinicamedicalduarte.sociospro.auth.config;
 
+import jakarta.servlet.Filter;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -28,10 +29,14 @@ public class SecurityConfig {
 
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
     private final List<String> allowedOrigins;
+    private final LoginRateLimitFilter loginRateLimitFilter;
 
-    public SecurityConfig(JwtAuthenticationFilter jwtAuthenticationFilter, @Value("${cors.allowed-origins:http://localhost:*,http://192.168.*:*}") List<String> allowedOrigins){
+    public SecurityConfig(JwtAuthenticationFilter jwtAuthenticationFilter
+            , @Value("${cors.allowed-origins:http://localhost:*,http://192.168.*:*,http://172.29.32.*:*}") List<String> allowedOrigins
+            ,LoginRateLimitFilter loginRateLimitFilter){
         this.jwtAuthenticationFilter = jwtAuthenticationFilter;
         this.allowedOrigins = allowedOrigins;
+        this.loginRateLimitFilter = loginRateLimitFilter;
     }
 
     @Bean
@@ -60,7 +65,8 @@ public class SecurityConfig {
                             response.setContentType(MediaType.APPLICATION_JSON_VALUE);
                             response.getWriter().write("{\"status\":403,\"error\":\"Forbidden\",\"message\":\"You do not have permission to access this resource\"}");
                         })
-                ).addFilterBefore(this.jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
+                ).addFilterBefore(this.jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
+                .addFilterBefore(loginRateLimitFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
     }

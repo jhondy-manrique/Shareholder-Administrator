@@ -47,6 +47,7 @@ public class GlobalExceptionHandler {
     // 3. Credenciales incorrectas en el Login -> 401 Unauthorized
     @ExceptionHandler(BadCredentialsException.class)
     public ResponseEntity<ApiErrorDTO> handleBadCredentialsException(BadCredentialsException ex) {
+
         ApiErrorDTO response = new ApiErrorDTO(
                 HttpStatus.UNAUTHORIZED.value(),
                 "Unauthorized",
@@ -117,5 +118,18 @@ public class GlobalExceptionHandler {
                 ex.getMessage()
         );
         return ResponseEntity.status(HttpStatus.FORBIDDEN).body(response);
+    }
+
+    // 9. demasiados intentos de login por ip + email -> 429 Too many attempts
+    @ExceptionHandler(TooManyAttemptsException.class)
+    public ResponseEntity<ApiErrorDTO> handleTooManyAttemptsException(TooManyAttemptsException ex) {
+        ApiErrorDTO response = new ApiErrorDTO(
+                HttpStatus.TOO_MANY_REQUESTS.value(),
+                "Too many requests",
+                ex.getMessage()
+        );
+        return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                .header("Retry-After", "900")
+                .body(response);
     }
 }
