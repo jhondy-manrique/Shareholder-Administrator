@@ -1,11 +1,12 @@
 package com.clinicamedicalduarte.sociospro.auth.config;
 
-import jakarta.servlet.Filter;
-import jakarta.servlet.http.HttpServletResponse;
+import com.clinicamedicalduarte.sociospro.shared.constants.ErrorCode;
+import com.clinicamedicalduarte.sociospro.shared.utils.HttpUtils;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.http.MediaType;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
@@ -30,13 +31,16 @@ public class SecurityConfig {
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
     private final List<String> allowedOrigins;
     private final LoginRateLimitFilter loginRateLimitFilter;
+    private final ObjectMapper objectMapper;
 
     public SecurityConfig(JwtAuthenticationFilter jwtAuthenticationFilter
             , @Value("${cors.allowed-origins:http://localhost:*,http://192.168.*:*,http://172.29.32.*:*}") List<String> allowedOrigins
-            ,LoginRateLimitFilter loginRateLimitFilter){
+            , LoginRateLimitFilter loginRateLimitFilter
+            , ObjectMapper objectMapper){
         this.jwtAuthenticationFilter = jwtAuthenticationFilter;
         this.allowedOrigins = allowedOrigins;
         this.loginRateLimitFilter = loginRateLimitFilter;
+        this.objectMapper = objectMapper;
     }
 
     @Bean
@@ -55,16 +59,22 @@ public class SecurityConfig {
                         .anyRequest().authenticated()
                 )
                 .exceptionHandling(exception -> exception
-                        .authenticationEntryPoint((request, response, authException) -> {
-                            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-                            response.setContentType(MediaType.APPLICATION_JSON_VALUE);
-                            response.getWriter().write("{\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Authentication is required to access this resource\"}");
-                        })
-                        .accessDeniedHandler((request, response, accessDeniedException) -> {
-                            response.setStatus(HttpServletResponse.SC_FORBIDDEN);
-                            response.setContentType(MediaType.APPLICATION_JSON_VALUE);
-                            response.getWriter().write("{\"status\":403,\"error\":\"Forbidden\",\"message\":\"You do not have permission to access this resource\"}");
-                        })
+                        .authenticationEntryPoint((request, response, authException) ->
+                                HttpUtils.writeErrorResponse(
+                                        response,
+                                        objectMapper,
+                                        HttpStatus.UNAUTHORIZED,
+                                        ErrorCode.AUTH_UNAUTHORIZED,
+                                        "Authentication is required to access this resource"
+                                ))
+                        .accessDeniedHandler((request, response, accessDeniedException) ->
+                                HttpUtils.writeErrorResponse(
+                                        response,
+                                        objectMapper,
+                                        HttpStatus.FORBIDDEN,
+                                        ErrorCode.AUTH_FORBIDDEN,
+                                        "You do not have permission to access this resource"
+                                ))
                 ).addFilterBefore(this.jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
                 .addFilterBefore(loginRateLimitFilter, UsernamePasswordAuthenticationFilter.class);
 

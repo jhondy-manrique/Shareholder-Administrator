@@ -5,6 +5,8 @@ import com.clinicamedicalduarte.sociospro.auth.record.AuthResponseDTO;
 import com.clinicamedicalduarte.sociospro.auth.record.LoginRequestDTO;
 import com.clinicamedicalduarte.sociospro.auth.record.LoginResponseDTO;
 import com.clinicamedicalduarte.sociospro.auth.record.RefreshAccessTokenResponseDTO;
+import com.clinicamedicalduarte.sociospro.shared.constants.ErrorCode;
+import com.clinicamedicalduarte.sociospro.shared.constants.SuccessCode;
 import com.clinicamedicalduarte.sociospro.shared.exceptions.TooManyAttemptsException;
 import com.clinicamedicalduarte.sociospro.users.entity.User;
 import com.clinicamedicalduarte.sociospro.users.repository.UserRepository;
@@ -30,7 +32,7 @@ public class AuthService {
     public LoginResponseDTO authenticateUser(LoginRequestDTO loginRequest, String clientIp){
 
         if (rateLimitService.isUserBlocked(clientIp , loginRequest.email()) ){
-            throw new TooManyAttemptsException("Too many login attempts, retry in 15 minutes");
+            throw new TooManyAttemptsException(ErrorCode.AUTH_TOO_MANY_ATTEMPTS, "Too many login attempts, retry in 15 minutes");
         }
 
         try {
@@ -54,6 +56,7 @@ public class AuthService {
                     user.getUsername(),
                     authentication.getName(),
                     roles,
+                    SuccessCode.AUTH_LOGIN_SUCCESS.name(),
                     "Authentication successful"
             );
 
@@ -81,6 +84,7 @@ public class AuthService {
                 user.getUsername(),
                 user.getEmail(),
                 roles,
+                SuccessCode.AUTH_TOKEN_REFRESHED.name(),
                 "Token refreshed successfully");
 
         return new RefreshAccessTokenResponseDTO(jwt,authResponseDTO);

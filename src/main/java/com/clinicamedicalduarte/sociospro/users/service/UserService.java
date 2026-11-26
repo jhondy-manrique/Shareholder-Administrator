@@ -1,5 +1,8 @@
 package com.clinicamedicalduarte.sociospro.users.service;
 
+import com.clinicamedicalduarte.sociospro.shared.constants.ErrorCode;
+import com.clinicamedicalduarte.sociospro.shared.constants.SuccessCode;
+import com.clinicamedicalduarte.sociospro.shared.exceptions.BusinessValidationException;
 import com.clinicamedicalduarte.sociospro.shared.exceptions.ResourceDuplicatedException;
 import com.clinicamedicalduarte.sociospro.users.entity.Role;
 import com.clinicamedicalduarte.sociospro.users.record.UserRegisterDTO;
@@ -31,13 +34,13 @@ public class UserService {
         String normalizedUsername = dto.username().trim();
 
         if (!dto.isPasswordMatching()) {
-            throw new IllegalArgumentException("Passwords do not match.");
+            throw new BusinessValidationException(ErrorCode.USER_PASSWORDS_MISMATCH, "Passwords do not match.");
         }
         if (userRepository.existsByUsernameIgnoreCase(normalizedUsername)) {
-            throw new ResourceDuplicatedException("This username already exists.");
+            throw new ResourceDuplicatedException(ErrorCode.USER_USERNAME_EXISTS, "This username already exists.");
         }
         if (userRepository.existsByEmail(normalizedEmail)) {
-            throw new ResourceDuplicatedException("This email already exists.");
+            throw new ResourceDuplicatedException(ErrorCode.USER_EMAIL_EXISTS, "This email already exists.");
         }
 
         User user = new User();
@@ -52,6 +55,7 @@ public class UserService {
             savedUser.getUsername(),
             savedUser.getEmail(),
                 roles,
+                SuccessCode.USER_REGISTERED_SUCCESS.name(),
                 "User registered successfully: " + savedUser.getUsername()
 
         );

@@ -7,6 +7,8 @@ import com.clinicamedicalduarte.sociospro.auth.record.RefreshAccessTokenResponse
 import com.clinicamedicalduarte.sociospro.auth.service.AuthService;
 import com.clinicamedicalduarte.sociospro.auth.service.CookieService;
 import com.clinicamedicalduarte.sociospro.auth.service.RefreshTokenService;
+import com.clinicamedicalduarte.sociospro.shared.constants.SuccessCode;
+import com.clinicamedicalduarte.sociospro.shared.record.ApiMessageDTO;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -45,13 +47,12 @@ public class AuthController {
     }
 
     @PostMapping("/logout")
-    public ResponseEntity<Void> logout(
+    public ResponseEntity<ApiMessageDTO> logout(
             @CookieValue(name = CookieService.REFRESH_TOKEN_COOKIE, required = false) String refreshToken
     ) {
         if (refreshToken != null) {
             refreshTokenService.revokeToken(refreshToken);
         }
-
 
         ResponseCookie cleanAccess = cookieService.cleanAccessTokenCookie();
         ResponseCookie cleanRefresh = cookieService.cleanRefreshTokenCookie();
@@ -59,7 +60,7 @@ public class AuthController {
         return ResponseEntity.ok()
                 .header(HttpHeaders.SET_COOKIE, cleanAccess.toString())
                 .header(HttpHeaders.SET_COOKIE, cleanRefresh.toString())
-                .build();
+                .body(new ApiMessageDTO(SuccessCode.AUTH_LOGOUT_SUCCESS.name(), "Logout successful"));
     }
 
     @PostMapping("/refresh")
