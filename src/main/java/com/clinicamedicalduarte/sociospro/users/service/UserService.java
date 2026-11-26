@@ -1,5 +1,8 @@
 package com.clinicamedicalduarte.sociospro.users.service;
 
+import com.clinicamedicalduarte.sociospro.shared.constants.ErrorCode;
+import com.clinicamedicalduarte.sociospro.shared.constants.SuccessCode;
+import com.clinicamedicalduarte.sociospro.shared.exceptions.BusinessValidationException;
 import com.clinicamedicalduarte.sociospro.shared.exceptions.ResourceDuplicatedException;
 import com.clinicamedicalduarte.sociospro.users.entity.Role;
 import com.clinicamedicalduarte.sociospro.users.record.UserRegisterDTO;
@@ -22,21 +25,27 @@ public class UserService {
     private final RoleRepository roleRepository;
     private final PasswordEncoder passwordEncoder;
 
+
+
+
     @Transactional
     public UserRegisterResponseDTO registerUser(UserRegisterDTO dto) {
+        String normalizedEmail = dto.email().trim().toLowerCase();
+        String normalizedUsername = dto.username().trim();
+
         if (!dto.isPasswordMatching()) {
-            throw new IllegalArgumentException("Passwords do not match.");
+            throw new BusinessValidationException(ErrorCode.USER_PASSWORDS_MISMATCH, "Passwords do not match.");
         }
-        if (userRepository.existsByUsername(dto.username())) {
-            throw new ResourceDuplicatedException("This username already exists.");
+        if (userRepository.existsByUsernameIgnoreCase(normalizedUsername)) {
+            throw new ResourceDuplicatedException(ErrorCode.USER_USERNAME_EXISTS, "This username already exists.");
         }
-        if (userRepository.existsByEmail(dto.email())) {
-            throw new ResourceDuplicatedException("This email already exists.");
+        if (userRepository.existsByEmail(normalizedEmail)) {
+            throw new ResourceDuplicatedException(ErrorCode.USER_EMAIL_EXISTS, "This email already exists.");
         }
 
         User user = new User();
-        user.setUsername(dto.username());
-        user.setEmail(dto.email());
+        user.setUsername(normalizedUsername);
+        user.setEmail(normalizedEmail);
         user.setPassword(passwordEncoder.encode(dto.password()));
         roleRepository.findByName("USER").ifPresent(role -> user.getRoles().add(role));
         User savedUser = userRepository.save(user);
@@ -46,6 +55,7 @@ public class UserService {
             savedUser.getUsername(),
             savedUser.getEmail(),
                 roles,
+                SuccessCode.USER_REGISTERED_SUCCESS.name(),
                 "User registered successfully: " + savedUser.getUsername()
 
         );

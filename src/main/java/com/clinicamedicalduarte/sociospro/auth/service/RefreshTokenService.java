@@ -2,10 +2,12 @@ package com.clinicamedicalduarte.sociospro.auth.service;
 
 import com.clinicamedicalduarte.sociospro.auth.entity.RefreshToken;
 import com.clinicamedicalduarte.sociospro.auth.repository.RefreshTokenRepository;
+import com.clinicamedicalduarte.sociospro.shared.constants.ErrorCode;
 import com.clinicamedicalduarte.sociospro.shared.exceptions.RevokedTokenException;
 import com.clinicamedicalduarte.sociospro.shared.exceptions.TokenNotFoundException;
 import com.clinicamedicalduarte.sociospro.users.entity.User;
 import lombok.AllArgsConstructor;
+import org.springframework.security.authentication.DisabledException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -31,14 +33,18 @@ public class RefreshTokenService {
     @Transactional(readOnly = true)
     public RefreshToken verifyExpiration(String refreshToken){
         RefreshToken token = refreshTokenRepository.findByToken(refreshToken)
-                .orElseThrow(() -> new TokenNotFoundException("function: verifyExpiration --> Token not found"));
+                .orElseThrow(() -> new TokenNotFoundException(ErrorCode.AUTH_TOKEN_NOT_FOUND, "Token not found"));
 
         if (token.isRevoked()){
-            throw new RevokedTokenException("function: verifyExpiration --> This token has been revoked");
+            throw new RevokedTokenException(ErrorCode.AUTH_TOKEN_REVOKED, "This token has been revoked");
         }
 
         if (token.getExpiryDate().isBefore(Instant.now())){
-            throw new RevokedTokenException("function: verifyExpiration --> This token has been revoked");
+            throw new RevokedTokenException(ErrorCode.AUTH_TOKEN_EXPIRED, "This token has expired");
+        }
+
+        if (!token.getUser().isEnabled()){
+            throw new DisabledException("This account has been disabled, contact with your administrator");
         }
 
         return token;
@@ -47,7 +53,7 @@ public class RefreshTokenService {
     @Transactional
     public void revokeToken(String refreshToken){
         RefreshToken token = refreshTokenRepository.findByToken(refreshToken)
-                .orElseThrow(() -> new TokenNotFoundException("token not found"));
+                .orElseThrow(() -> new TokenNotFoundException(ErrorCode.AUTH_TOKEN_NOT_FOUND, "Token not found"));
 
         token.setRevoked(true);
         refreshTokenRepository.save(token);

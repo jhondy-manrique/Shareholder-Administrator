@@ -1,7 +1,14 @@
 package com.clinicamedicalduarte.sociospro.shared.exceptions;
 
-public class TokenNotFoundException extends RuntimeException {
+import com.clinicamedicalduarte.sociospro.shared.constants.ErrorCode;
+
+public class TokenNotFoundException extends ApiException {
+
+    public TokenNotFoundException(ErrorCode errorCode, String message) {
+        super(errorCode, message);
+    }
+
     public TokenNotFoundException(String message) {
-        super(message);
+        super(ErrorCode.AUTH_TOKEN_NOT_FOUND, message);
     }
 }

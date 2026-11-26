@@ -6,7 +6,7 @@ public record AuthResponseDTO(
         String username,
         String email,
         List<String> roles,
+        String code,
         String message
 ) {
 }
-
