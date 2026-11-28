@@ -21,12 +21,13 @@ public class CompanyService {
     @Transactional
     public CompanyResponseDTO registerCompany(CompanyRequestDTO dto){
 
-        String name = dto.name().trim();
-        String taxId = dto.taxId().trim();
+        String name = normalizeOptional(dto.name());
+        String taxId = normalizeOptional(dto.taxId());
         Long totalShares = dto.totalShares();
-        String address = dto.address().trim();
-        String email = dto.email().trim().toLowerCase();
-        String phone = dto.phone().trim();
+        String address = normalizeOptional(dto.address());
+        String rawEmail = normalizeOptional(dto.email());
+        String email = rawEmail != null ? rawEmail.toLowerCase() : null;
+        String phone = normalizeOptional(dto.phone());
 
         if (companyRepository.existsByNameIgnoreCase(name)){
             throw new ResourceDuplicatedException(COMPANY_NAME_EXISTS, "This company name already exists");
@@ -36,14 +37,7 @@ public class CompanyService {
             throw new ResourceDuplicatedException(COMPANY_TAX_ID_EXISTS, "This company tax id already exists");
         }
 
-
-        Company company = new Company();
-        company.setName(name);
-        company.setEmail(email);
-        company.setTaxId(taxId);
-        company.setAddress(address);
-        company.setTotalShares(totalShares);
-        company.setPhone(phone);
+        Company company = new Company(name,taxId,totalShares, address,phone,email);
         Company savedCompany = companyRepository.save(company);
         return new CompanyResponseDTO(savedCompany.getId(),
                 savedCompany.getName(),
@@ -57,5 +51,12 @@ public class CompanyService {
                 savedCompany.getCreatedAt(),
                 "Company has been created successfully"
                 );
+    }
+
+    private String normalizeOptional(String value) {
+        if (value == null || value.isBlank()) {
+            return null;
+        }
+        return value.trim();
     }
 }

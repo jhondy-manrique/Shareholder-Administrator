@@ -17,6 +17,7 @@ public enum ErrorCode {
 
     // Reglas de negocio generales y usuarios (HTTP 400 / 409)
     BAD_REQUEST,
+    RESOURCE_CONFLICT,
     USER_PASSWORDS_MISMATCH,
     USER_USERNAME_EXISTS,
     USER_EMAIL_EXISTS,

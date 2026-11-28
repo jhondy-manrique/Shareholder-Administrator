@@ -1,6 +1,7 @@
 package com.clinicamedicalduarte.sociospro.companies.entity;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -39,8 +40,8 @@ public class Company {
     @Column(name= "is_active", nullable = false)
     private boolean isActive = true;
 
-    @Column(name= "created_at", nullable = false)
-    private Instant createdAt = Instant.now();
+    @Column(name= "created_at", nullable = false, updatable = false)
+    private Instant createdAt;
 
     @Column(name= "updated_at", nullable = false)
     private Instant updatedAt;
@@ -53,6 +54,18 @@ public class Company {
         this.address = address;
         this.phone = phone;
         this.email = email;
+    }
+
+    @PrePersist
+    protected void onCreate() {
+        Instant now = Instant.now();
+        this.createdAt = now;
+        this.updatedAt = now;
+    }
+
+    @PreUpdate
+    protected void onUpdate() {
+        this.updatedAt = Instant.now();
     }
 
 

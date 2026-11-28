@@ -3,6 +3,7 @@ package com.clinicamedicalduarte.sociospro.shared.exceptions;
 import com.clinicamedicalduarte.sociospro.shared.constants.ErrorCode;
 import com.clinicamedicalduarte.sociospro.shared.record.ApiErrorDTO;
 import com.clinicamedicalduarte.sociospro.shared.record.ValidationErrorDTO;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -79,6 +80,16 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(ResourceDuplicatedException.class)
     public ResponseEntity<ApiErrorDTO> handleResourceDuplicatedException(ResourceDuplicatedException ex) {
         return buildErrorResponse(HttpStatus.CONFLICT, ex.getErrorCode(), ex.getMessage());
+    }
+
+    // 4b. Colision de integridad en BD (ej. UNIQUE concurrente) -> 409 Conflict
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ApiErrorDTO> handleDataIntegrityViolationException(DataIntegrityViolationException ex) {
+        return buildErrorResponse(
+                HttpStatus.CONFLICT,
+                ErrorCode.RESOURCE_CONFLICT,
+                "The resource already exists or violates a data integrity constraint"
+        );
     }
 
     // 5. Token no encontrado -> 401 Unauthorized
