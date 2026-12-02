@@ -2,7 +2,7 @@ package com.clinicamedicalduarte.sociospro.companies.service;
 
 import com.clinicamedicalduarte.sociospro.companies.entity.Company;
 import com.clinicamedicalduarte.sociospro.companies.record.CompanyRequestDTO;
-import com.clinicamedicalduarte.sociospro.companies.record.CompanyResponseDTO;
+import com.clinicamedicalduarte.sociospro.companies.record.RegisterCompanyResponseDTO;
 import com.clinicamedicalduarte.sociospro.companies.repository.CompanyRepository;
 import com.clinicamedicalduarte.sociospro.shared.constants.ErrorCode;
 import com.clinicamedicalduarte.sociospro.shared.constants.SuccessCode;
@@ -45,7 +45,7 @@ class CompanyServiceTest {
             return saved;
         });
 
-        CompanyResponseDTO response = companyService.registerCompany(dto);
+        RegisterCompanyResponseDTO response = companyService.registerCompany(dto);
 
         assertEquals(1L, response.id());
         assertEquals("Clínica Medical Duarte S.A.", response.name());

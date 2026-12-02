@@ -4,7 +4,7 @@ import com.clinicamedicalduarte.sociospro.shared.constants.SuccessCode;
 
 import java.time.Instant;
 
-public record CompanyResponseDTO(
+public record RegisterCompanyResponseDTO(
         Long id,
         String name,
         String taxId,
