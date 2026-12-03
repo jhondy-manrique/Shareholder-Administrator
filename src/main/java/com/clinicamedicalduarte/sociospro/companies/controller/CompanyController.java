@@ -4,6 +4,8 @@ import com.clinicamedicalduarte.sociospro.companies.record.CompanyRequestDTO;
 import com.clinicamedicalduarte.sociospro.companies.record.CompanySummaryDTO;
 import com.clinicamedicalduarte.sociospro.companies.record.RegisterCompanyResponseDTO;
 import com.clinicamedicalduarte.sociospro.companies.service.CompanyService;
+import com.clinicamedicalduarte.sociospro.shared.constants.SuccessCode;
+import com.clinicamedicalduarte.sociospro.shared.record.ApiMessageDTO;
 import com.clinicamedicalduarte.sociospro.shared.record.PageResponse;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
@@ -19,7 +21,7 @@ public class CompanyController {
     private final CompanyService companyService;
 
     @GetMapping
-    public ResponseEntity<PageResponse<CompanySummaryDTO>> listCompanies(
+    public ResponseEntity<PageResponse<CompanySummaryDTO>> getCompanies(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size,
             @RequestParam(required = false) String search,
@@ -34,5 +36,24 @@ public class CompanyController {
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body(companyService.registerCompany(dto));
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<RegisterCompanyResponseDTO> updateCompany(
+            @Valid @RequestBody CompanyRequestDTO dto,
+            @PathVariable() Long id){
+
+        RegisterCompanyResponseDTO responseDTO = companyService.updateCompany(dto, id);
+        return ResponseEntity.ok().body(responseDTO);
+    }
+
+    @PatchMapping("/{id}/status")
+    public ResponseEntity<ApiMessageDTO> statusCompany(
+            @PathVariable() Long id,
+            @RequestParam() boolean status){
+
+        ApiMessageDTO apiMessageDTO = companyService.setActive(status,id);
+        return ResponseEntity.ok().
+                body(apiMessageDTO);
     }
 }

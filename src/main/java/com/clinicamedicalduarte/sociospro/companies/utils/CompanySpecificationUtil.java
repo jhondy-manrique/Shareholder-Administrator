@@ -34,4 +34,5 @@ public final class CompanySpecificationUtil {
             return cb.equal(root.get("isActive"), status);
         } );
     }
+
 }

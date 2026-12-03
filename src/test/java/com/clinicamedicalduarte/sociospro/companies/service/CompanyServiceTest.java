@@ -38,7 +38,7 @@ class CompanyServiceTest {
         );
 
         when(companyRepository.existsByNameIgnoreCase("Clínica Medical Duarte S.A.")).thenReturn(false);
-        when(companyRepository.existsByTaxId("900123456-7")).thenReturn(false);
+        when(companyRepository.existsByTaxIdIgnoreCase("900123456-7")).thenReturn(false);
         when(companyRepository.save(any(Company.class))).thenAnswer(inv -> {
             Company saved = inv.getArgument(0);
             saved.setId(1L);
@@ -76,7 +76,7 @@ class CompanyServiceTest {
         assertEquals(ErrorCode.COMPANY_NAME_EXISTS, dupName.getErrorCode());
 
         when(companyRepository.existsByNameIgnoreCase("Inversiones CMD")).thenReturn(false);
-        when(companyRepository.existsByTaxId("900123456-7")).thenReturn(true);
+        when(companyRepository.existsByTaxIdIgnoreCase("900123456-7")).thenReturn(true);
         ResourceDuplicatedException dupTaxId = assertThrows(
                 ResourceDuplicatedException.class,
                 () -> companyService.registerCompany(dto)

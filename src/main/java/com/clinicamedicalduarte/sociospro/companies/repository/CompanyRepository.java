@@ -14,8 +14,13 @@ public interface CompanyRepository extends JpaRepository<Company, Long>, JpaSpec
 
     boolean existsByNameIgnoreCase(String name);
 
-    boolean existsByTaxId(String taxId);
+    boolean existsByTaxIdIgnoreCase(String taxId);
 
     Page<Company> findAll(Specification<Company> specification,Pageable pageable );
+
+    boolean existsByNameIgnoreCaseAndIdNot(String name, Long id);
+
+    boolean existsByTaxIdIgnoreCaseAndIdNot(String taxId, Long id);
+
 
 }

@@ -14,7 +14,6 @@ public record RegisterCompanyResponseDTO(
         Long totalShares,
         boolean isActive,
         SuccessCode code,
-        Instant createdAt,
         String message
 ) {
 }

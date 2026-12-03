@@ -11,8 +11,10 @@ import org.springframework.security.authentication.DisabledException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingRequestCookieException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -73,6 +75,15 @@ public class GlobalExceptionHandler {
                 HttpStatus.UNAUTHORIZED,
                 ErrorCode.AUTH_INVALID_CREDENTIALS,
                 "Invalid username or password"
+        );
+    }
+
+    @ExceptionHandler(ResourceNotFoundException.class)
+    public ResponseEntity<ApiErrorDTO> handleResourceNotFoundException(ResourceNotFoundException ex) {
+        return buildErrorResponse(
+                HttpStatus.NOT_FOUND,
+                ex.getErrorCode(),
+                ex.getMessage()
         );
     }
 
@@ -144,6 +155,25 @@ public class GlobalExceptionHandler {
         );
     }
 
+    @ExceptionHandler(MissingServletRequestParameterException.class)
+    public ResponseEntity<ApiErrorDTO> handleMissingRequestParam(MissingServletRequestParameterException ex) {
+        return buildErrorResponse(
+                HttpStatus.BAD_REQUEST,
+                ErrorCode.BAD_REQUEST,
+                "Required parameter is missing: " + ex.getParameterName()
+        );
+    }
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<ApiErrorDTO> handleMethodArgumentMismatch(MethodArgumentTypeMismatchException ex) {
+        return buildErrorResponse(
+                HttpStatus.BAD_REQUEST,
+                ErrorCode.BAD_REQUEST,
+                "Invalid value for parameter: " + ex.getName()
+        );
+    }
+
+
     private ResponseEntity<ApiErrorDTO> buildErrorResponse(HttpStatus status, ErrorCode errorCode, String message) {
         ApiErrorDTO response = new ApiErrorDTO(
                 status.value(),
@@ -153,6 +183,8 @@ public class GlobalExceptionHandler {
         );
         return ResponseEntity.status(status).body(response);
     }
+
+
 
     private String resolveValidationCode(FieldError fieldError) {
         String constraint = fieldError.getCode() != null ? fieldError.getCode() : "INVALID";
