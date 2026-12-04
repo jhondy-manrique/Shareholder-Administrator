@@ -11,6 +11,7 @@ import jakarta.validation.Valid;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.core.MethodParameter;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -148,5 +149,11 @@ class GlobalExceptionHandlerTest {
         ResponseEntity<ApiErrorDTO> internal = handler.handleGlobalException(new RuntimeException("boom"));
         assertEquals(500, internal.getStatusCode().value());
         assertEquals("INTERNAL_SERVER_ERROR", internal.getBody().code());
+
+        ResponseEntity<ApiErrorDTO> conflict = handler.handleDataIntegrityViolationException(
+                new DataIntegrityViolationException("unique violation")
+        );
+        assertEquals(409, conflict.getStatusCode().value());
+        assertEquals("RESOURCE_CONFLICT", conflict.getBody().code());
     }
 }

@@ -17,6 +17,7 @@ public enum ErrorCode {
 
     // Reglas de negocio generales y usuarios (HTTP 400 / 409)
     BAD_REQUEST,
+    RESOURCE_CONFLICT,
     USER_PASSWORDS_MISMATCH,
     USER_USERNAME_EXISTS,
     USER_EMAIL_EXISTS,
@@ -33,5 +34,15 @@ public enum ErrorCode {
     AUTH_MISSING_COOKIE,
 
     // Fallo interno inesperado (HTTP 500)
-    INTERNAL_SERVER_ERROR
+    INTERNAL_SERVER_ERROR,
+
+
+    // fallo de compañias
+    COMPANY_TAX_ID_EXISTS,
+    COMPANY_NOT_FOUND,
+    VALIDATION_COMPANY_NAME_REQUIRED,
+    VALIDATION_TOTAL_SHARES_INVALID,
+    COMPANY_ADDRESS_EXISTS,
+    COMPANY_NAME_EXISTS,
+    COMPANY_PHONE_EXISTS
 }

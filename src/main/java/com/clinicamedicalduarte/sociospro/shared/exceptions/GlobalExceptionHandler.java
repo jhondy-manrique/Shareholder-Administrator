@@ -3,6 +3,7 @@ package com.clinicamedicalduarte.sociospro.shared.exceptions;
 import com.clinicamedicalduarte.sociospro.shared.constants.ErrorCode;
 import com.clinicamedicalduarte.sociospro.shared.record.ApiErrorDTO;
 import com.clinicamedicalduarte.sociospro.shared.record.ValidationErrorDTO;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -10,8 +11,10 @@ import org.springframework.security.authentication.DisabledException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingRequestCookieException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -75,10 +78,29 @@ public class GlobalExceptionHandler {
         );
     }
 
+    @ExceptionHandler(ResourceNotFoundException.class)
+    public ResponseEntity<ApiErrorDTO> handleResourceNotFoundException(ResourceNotFoundException ex) {
+        return buildErrorResponse(
+                HttpStatus.NOT_FOUND,
+                ex.getErrorCode(),
+                ex.getMessage()
+        );
+    }
+
     // 4. Error de recursos duplicados -> 409 Conflict
     @ExceptionHandler(ResourceDuplicatedException.class)
     public ResponseEntity<ApiErrorDTO> handleResourceDuplicatedException(ResourceDuplicatedException ex) {
         return buildErrorResponse(HttpStatus.CONFLICT, ex.getErrorCode(), ex.getMessage());
+    }
+
+    // 4b. Colision de integridad en BD (ej. UNIQUE concurrente) -> 409 Conflict
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ApiErrorDTO> handleDataIntegrityViolationException(DataIntegrityViolationException ex) {
+        return buildErrorResponse(
+                HttpStatus.CONFLICT,
+                ErrorCode.RESOURCE_CONFLICT,
+                "The resource already exists or violates a data integrity constraint"
+        );
     }
 
     // 5. Token no encontrado -> 401 Unauthorized
@@ -133,6 +155,25 @@ public class GlobalExceptionHandler {
         );
     }
 
+    @ExceptionHandler(MissingServletRequestParameterException.class)
+    public ResponseEntity<ApiErrorDTO> handleMissingRequestParam(MissingServletRequestParameterException ex) {
+        return buildErrorResponse(
+                HttpStatus.BAD_REQUEST,
+                ErrorCode.BAD_REQUEST,
+                "Required parameter is missing: " + ex.getParameterName()
+        );
+    }
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<ApiErrorDTO> handleMethodArgumentMismatch(MethodArgumentTypeMismatchException ex) {
+        return buildErrorResponse(
+                HttpStatus.BAD_REQUEST,
+                ErrorCode.BAD_REQUEST,
+                "Invalid value for parameter: " + ex.getName()
+        );
+    }
+
+
     private ResponseEntity<ApiErrorDTO> buildErrorResponse(HttpStatus status, ErrorCode errorCode, String message) {
         ApiErrorDTO response = new ApiErrorDTO(
                 status.value(),
@@ -142,6 +183,8 @@ public class GlobalExceptionHandler {
         );
         return ResponseEntity.status(status).body(response);
     }
+
+
 
     private String resolveValidationCode(FieldError fieldError) {
         String constraint = fieldError.getCode() != null ? fieldError.getCode() : "INVALID";
