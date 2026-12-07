@@ -43,7 +43,7 @@ public class RefreshTokenService {
             throw new RevokedTokenException(ErrorCode.AUTH_TOKEN_EXPIRED, "This token has expired");
         }
 
-        if (!token.getUser().isEnabled()){
+        if (!token.getUser().isActive()){
             throw new DisabledException("This account has been disabled, contact with your administrator");
         }
 

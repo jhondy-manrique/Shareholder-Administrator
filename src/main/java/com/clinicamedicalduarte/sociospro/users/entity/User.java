@@ -29,7 +29,7 @@ public class User {
     private String password;
 
     @Column(name = "is_active", nullable = false)
-    private boolean enabled = true;
+    private boolean isActive = true;
 
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
@@ -40,9 +40,9 @@ public class User {
     private Set<Role> roles = new HashSet<>();
 
 
-    public User(String email, boolean enabled, String password, Set<Role> roles, String username) {
+    public User(String email, boolean isActive, String password, Set<Role> roles, String username) {
         this.email = email;
-        this.enabled = enabled;
+        this.isActive = isActive;
         this.password = password;
         this.roles = roles;
         this.username = username;

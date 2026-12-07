@@ -28,7 +28,7 @@ public class CompanyController {
             @RequestParam(required = false) Boolean status
     ) {
         PageResponse<CompanySummaryDTO> pageResponse = companyService.getCompanies(page, size, search, status);
-        return ResponseEntity.status(200).body(pageResponse);
+        return ResponseEntity.ok().body(pageResponse);
     }
 
     @PostMapping("/register")

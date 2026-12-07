@@ -3,7 +3,6 @@ package com.clinicamedicalduarte.sociospro.auth.service;
 import com.clinicamedicalduarte.sociospro.users.entity.User;
 import com.clinicamedicalduarte.sociospro.users.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -32,7 +31,7 @@ public class CustomUserDetailsService implements UserDetailsService {
         return new org.springframework.security.core.userdetails.User(
                 user.getEmail(),
                 user.getPassword(),
-                user.isEnabled(),
+                user.isActive(),
                 true,
                 true,
                 true,

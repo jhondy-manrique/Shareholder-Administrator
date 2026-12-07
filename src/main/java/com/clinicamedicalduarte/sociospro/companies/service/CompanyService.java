@@ -24,6 +24,7 @@ import java.util.List;
 import static com.clinicamedicalduarte.sociospro.shared.constants.ErrorCode.*;
 import static com.clinicamedicalduarte.sociospro.shared.constants.SuccessCode.COMPANY_CREATED_SUCCESS;
 import static com.clinicamedicalduarte.sociospro.shared.constants.SuccessCode.COMPANY_UPDATED_SUCCESS;
+import static com.clinicamedicalduarte.sociospro.shared.utils.StringUtils.normalizeOptional;
 
 @Service
 @AllArgsConstructor
@@ -137,12 +138,7 @@ public class CompanyService {
                 company.isActive(),code,message);
     }
 
-    private String normalizeOptional(String value) {
-        if (value == null || value.isBlank()) {
-            return null;
-        }
-        return value.trim();
-    }
+
 
     private CompanyRequestDTO normalizeDto(CompanyRequestDTO dto) {
         String rawEmail = normalizeOptional(dto.email());

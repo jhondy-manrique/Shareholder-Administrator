@@ -5,16 +5,16 @@ import com.clinicamedicalduarte.sociospro.shared.record.ApiErrorDTO;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import lombok.NoArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 
+@NoArgsConstructor
 public final class HttpUtils {
 
-    private HttpUtils() {
-    }
 
     public static String extractClientIp(HttpServletRequest request) {
         String xForwardedFor = request.getHeader("X-Forwarded-For");
