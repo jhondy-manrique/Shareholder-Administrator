@@ -49,11 +49,17 @@ public class UserService {
         Pageable pageable = PageRequest.of(safePage, safeSize, Sort.by("id").descending());
         Page<User> userList = userRepository.findAll(UserSpecificationUtil.withFilter(safeSearch,isActive), pageable);
         List<UserSummaryDTO> userSummaryDTO = userList.stream()
-                .map(user -> new UserSummaryDTO(user.getId(),
+                .map(user -> new UserSummaryDTO(
+                        user.getId(),
                         user.getUsername(),
                         user.getEmail(),
-                        user.isActive())).
-                toList();
+                        user.getRoles().stream()
+                                .map(Role::getName)
+                                .toList(),
+                        user.isActive()
+
+                ))
+                .toList();
 
         return new PageResponse<>(userSummaryDTO,
                 userList.getTotalElements(),
