@@ -1,11 +1,14 @@
 package com.clinicamedicalduarte.sociospro.users.entity;
 
+import com.clinicamedicalduarte.sociospro.auth.entity.RefreshToken;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 @Setter
@@ -39,6 +42,12 @@ public class User {
     )
     private Set<Role> roles = new HashSet<>();
 
+    @OneToMany(fetch = FetchType.LAZY)
+    @JoinColumn(
+            name = "refresh_tokens",
+            referencedColumnName = "user_id"
+    )
+    private List<RefreshToken> refreshTokens = new ArrayList<>();
 
     public User(String email, boolean isActive, String password, Set<Role> roles, String username) {
         this.email = email;

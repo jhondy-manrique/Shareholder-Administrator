@@ -1,9 +1,13 @@
 package com.clinicamedicalduarte.sociospro.users.service;
 
+import com.clinicamedicalduarte.sociospro.auth.repository.RefreshTokenRepository;
+import com.clinicamedicalduarte.sociospro.auth.service.RefreshTokenService;
 import com.clinicamedicalduarte.sociospro.shared.constants.ErrorCode;
+import com.clinicamedicalduarte.sociospro.shared.constants.SuccessCode;
 import com.clinicamedicalduarte.sociospro.shared.exceptions.BusinessValidationException;
 import com.clinicamedicalduarte.sociospro.shared.exceptions.ResourceDuplicatedException;
 import com.clinicamedicalduarte.sociospro.shared.exceptions.ResourceNotFoundException;
+import com.clinicamedicalduarte.sociospro.shared.record.ApiMessageDTO;
 import com.clinicamedicalduarte.sociospro.shared.record.PageResponse;
 import com.clinicamedicalduarte.sociospro.users.entity.Role;
 import com.clinicamedicalduarte.sociospro.users.record.UserRegisterDTO;
@@ -37,6 +41,7 @@ import static com.clinicamedicalduarte.sociospro.shared.utils.StringUtils.normal
 public class UserService {
 
     private final UserRepository userRepository;
+    private final RefreshTokenService refreshTokenService;
     private final RoleRepository roleRepository;
     private final PasswordEncoder passwordEncoder;
 
@@ -102,8 +107,8 @@ public class UserService {
 
     }
 
-    @Transactional()
-        public UserRegisterResponseDTO updateUser(UserUpdateDTO dto, Long id){
+    @Transactional
+    public UserRegisterResponseDTO updateUser(UserUpdateDTO dto, Long id){
             String safeUsername = normalizeOptional(dto.username());
             String safeEmail = normalizeOptional(dto.email()).toLowerCase();
             Set<Role> safeRoles = new HashSet<>();
@@ -156,5 +161,32 @@ public class UserService {
                 USER_UPDATED_SUCCESS,
                 "User was updated successfully");
     }
+
+    @Transactional
+    public ApiMessageDTO setActive(Long id, boolean status){
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException(USER_NOT_FOUND,
+                        "This user doesn't exists"));
+
+        if (user.isActive() == status){
+            return new ApiMessageDTO(SuccessCode.USER_STATUS_UPDATED_SUCCESS.name(),
+                    "User has been updated successfully");
+        }
+
+        user.setActive(status);
+        userRepository.save(user);
+
+        if (!status){
+            refreshTokenService.revokeAllRefreshTokensByUserId(id);
+        }
+
+        return new ApiMessageDTO(SuccessCode.USER_STATUS_UPDATED_SUCCESS.name(),
+                "User has been updated successfully");
+
+    }
+
+
+
+
 
 }

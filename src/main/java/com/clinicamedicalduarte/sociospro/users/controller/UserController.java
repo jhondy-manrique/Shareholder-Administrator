@@ -1,5 +1,6 @@
 package com.clinicamedicalduarte.sociospro.users.controller;
 
+import com.clinicamedicalduarte.sociospro.shared.record.ApiMessageDTO;
 import com.clinicamedicalduarte.sociospro.shared.record.PageResponse;
 import com.clinicamedicalduarte.sociospro.users.record.UserRegisterDTO;
 import com.clinicamedicalduarte.sociospro.users.record.UserRegisterResponseDTO;
@@ -48,6 +49,16 @@ public class UserController {
 
         UserRegisterResponseDTO userRegisterResponseDTO = userService.updateUser(dto,id);
         return ResponseEntity.ok().body(userRegisterResponseDTO);
+    }
+
+
+    @PatchMapping("/{id}/status")
+    public ResponseEntity<ApiMessageDTO> setActive(
+            @PathVariable() Long id,
+            @RequestParam() boolean status
+    ){
+        ApiMessageDTO response = userService.setActive(id,status);
+        return ResponseEntity.ok().body(response);
     }
 
 }
