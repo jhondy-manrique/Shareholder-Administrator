@@ -42,13 +42,6 @@ public class User {
     )
     private Set<Role> roles = new HashSet<>();
 
-    @OneToMany(fetch = FetchType.LAZY)
-    @JoinColumn(
-            name = "refresh_tokens",
-            referencedColumnName = "user_id"
-    )
-    private List<RefreshToken> refreshTokens = new ArrayList<>();
-
     public User(String email, boolean isActive, String password, Set<Role> roles, String username) {
         this.email = email;
         this.isActive = isActive;
