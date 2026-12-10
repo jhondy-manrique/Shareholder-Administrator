@@ -1,14 +1,11 @@
 package com.clinicamedicalduarte.sociospro.users.entity;
 
-import com.clinicamedicalduarte.sociospro.auth.entity.RefreshToken;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import java.util.ArrayList;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Set;
 
 @Setter
@@ -41,6 +38,7 @@ public class User {
             inverseJoinColumns = @JoinColumn(name = "role_id")
     )
     private Set<Role> roles = new HashSet<>();
+
 
     public User(String email, boolean isActive, String password, Set<Role> roles, String username) {
         this.email = email;
