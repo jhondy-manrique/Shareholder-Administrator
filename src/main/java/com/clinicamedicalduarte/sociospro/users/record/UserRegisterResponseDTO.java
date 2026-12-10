@@ -1,5 +1,7 @@
 package com.clinicamedicalduarte.sociospro.users.record;
 
+import com.clinicamedicalduarte.sociospro.shared.constants.SuccessCode;
+
 import java.util.List;
 
 public record UserRegisterResponseDTO(
@@ -7,7 +9,7 @@ public record UserRegisterResponseDTO(
         String username,
         String email,
         List<String> roles,
-        String code,
+        SuccessCode code,
         String message
 ) {
 }
