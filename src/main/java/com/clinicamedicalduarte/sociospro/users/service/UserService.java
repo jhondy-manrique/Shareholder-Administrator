@@ -115,19 +115,19 @@ public class UserService {
 
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException(USER_NOT_FOUND,
-                        "This user doesn't exists"));
+                        "This userId doesn't exists"));
 
         if (!user.getUsername().equalsIgnoreCase(safeUsername)){
             if (userRepository.existsByUsernameIgnoreCaseAndIdNot(safeUsername, id)){
                 throw new ResourceDuplicatedException(USER_USERNAME_EXISTS,
-                        "This username is already taken by other user");
+                        "This username is already taken by other userId");
             }
         }
 
         if (!user.getEmail().equalsIgnoreCase(safeEmail)){
             if (userRepository.existsByEmailIgnoreCaseAndIdNot(safeEmail, id)){
                 throw new ResourceDuplicatedException(USER_EMAIL_EXISTS,
-                        "This email is already taken by other user");
+                        "This email is already taken by other userId");
             }
         }
 
@@ -166,7 +166,7 @@ public class UserService {
     public ApiMessageDTO setActive(Long id, boolean status){
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException(USER_NOT_FOUND,
-                        "This user doesn't exists"));
+                        "This userId doesn't exists"));
 
         if (user.isActive() == status){
             return new ApiMessageDTO(SuccessCode.USER_STATUS_UPDATED_SUCCESS.name(),

@@ -173,6 +173,11 @@ public class GlobalExceptionHandler {
         );
     }
 
+    @ExceptionHandler(ResourceDeactivatedException.class)
+    public ResponseEntity<ApiErrorDTO> handleResourceDeactivatedException(ResourceDeactivatedException ex){
+        return buildErrorResponse(HttpStatus.BAD_REQUEST,ex.getErrorCode(), ex.getMessage());
+    }
+
 
     private ResponseEntity<ApiErrorDTO> buildErrorResponse(HttpStatus status, ErrorCode errorCode, String message) {
         ApiErrorDTO response = new ApiErrorDTO(

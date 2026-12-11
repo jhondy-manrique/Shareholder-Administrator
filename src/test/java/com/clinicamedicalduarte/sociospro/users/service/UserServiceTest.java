@@ -40,7 +40,7 @@ class UserServiceTest {
     @Test
     void registerUserReturnsSuccessCodeWhenValid() {
         UserRegisterDTO dto = new UserRegisterDTO("jperez", "jperez@cmd.com", "Secret123!", "Secret123!");
-        Role userRole = new Role("USER", "Standard system user");
+        Role userRole = new Role("USER", "Standard system userId");
 
         when(userRepository.existsByUsernameIgnoreCase("jperez")).thenReturn(false);
         when(userRepository.existsByEmail("jperez@cmd.com")).thenReturn(false);

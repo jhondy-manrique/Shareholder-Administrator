@@ -5,6 +5,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.time.Instant;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -40,12 +41,31 @@ public class User {
     private Set<Role> roles = new HashSet<>();
 
 
+    @Column(name= "created_at", nullable = false, updatable = false)
+    private Instant createdAt;
+
+    @Column(name= "updated_at", nullable = false)
+    private Instant updatedAt;
+
+
     public User(String email, boolean isActive, String password, Set<Role> roles, String username) {
         this.email = email;
         this.isActive = isActive;
         this.password = password;
         this.roles = roles;
         this.username = username;
+    }
+
+    @PrePersist
+    protected void onCreate() {
+        Instant now = Instant.now();
+        this.createdAt = now;
+        this.updatedAt = now;
+    }
+
+    @PreUpdate
+    protected void onUpdate() {
+        this.updatedAt = Instant.now();
     }
 
 }

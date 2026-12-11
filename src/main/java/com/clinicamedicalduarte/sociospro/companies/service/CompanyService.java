@@ -127,6 +127,9 @@ public class CompanyService {
                 "Status updated successfully");
     }
 
+
+
+
     private RegisterCompanyResponseDTO entityToDto(Company company, SuccessCode code, String message){
         return new RegisterCompanyResponseDTO(company.getId(),
                 company.getName(),
